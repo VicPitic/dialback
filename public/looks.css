@@ -97,5 +97,5 @@
 [data-year="2025"] .numeral { font-family: Doto, monospace; font-weight: 900; letter-spacing: -.06em; color: #ff4d00; }
 
 /* While the year turns, its reflection turns with it. The last stop keeps it below the digits. */
-[data-year="2006"] .roll { -webkit-box-reflect: below -.5em linear-gradient(transparent 52%, rgb(0 0 0 / .19) 80%, transparent 80%); }
-[data-year="2007"] .roll { -webkit-box-reflect: below -.56em linear-gradient(transparent 50%, rgb(0 0 0 / .17) 78%, transparent 78%); }
+[data-year="2006"] .mirror { display: block; top: calc(100% - .5em); mask-image: linear-gradient(transparent 52%, rgb(0 0 0 / .19) 80%, transparent 80%); }
+[data-year="2007"] .mirror { display: block; top: calc(100% - .56em); mask-image: linear-gradient(transparent 50%, rgb(0 0 0 / .17) 78%, transparent 78%); }

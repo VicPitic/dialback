@@ -87,8 +87,9 @@ function fitNumeral() {
 }
 
 /* While a page is being made, the year turns like a dial. Each digit is a strip that
- * starts and ends on the right number, drawn in the look of its year. */
-const STRIP = 5, TURN = 2600
+ * starts and ends on the right number, drawn in the look of its year. Only transforms
+ * move, so the turn stays smooth while the page is streaming in. */
+const STRIP = 4, TURN = 3000
 let turning = []
 function turn(on) {
   if (!on) {
@@ -103,7 +104,9 @@ function turn(on) {
   if (turning.length && el.roll.dataset.of === String(year)) return
   still()
   el.roll.dataset.of = year
-  el.roll.append(...[...String(year)].map((digit) => {
+  const face = document.createElement('div')
+  face.className = 'face'
+  face.append(...[...String(year)].map((digit) => {
     const strip = document.createElement('span')
     strip.className = 'strip'
     for (let i = 0; i < STRIP; i++) {
@@ -115,13 +118,16 @@ function turn(on) {
     }
     return strip
   }))
+  // Shown only in the years that had reflections.
+  const mirror = face.cloneNode(true)
+  mirror.classList.add('mirror')
+  el.roll.append(face, mirror)
   el.roll.hidden = false
   el.numeral.style.visibility = 'hidden'
-  turning = [...el.roll.children].map((strip, i) => strip.animate([
-    { transform: `translateY(calc(var(--pitch) * ${1 - STRIP}))`, easing: 'cubic-bezier(.6, 0, .12, 1)' },
-    { transform: 'none', offset: 0.62 },
-    { transform: 'none' },
-  ], { duration: TURN, delay: i * 120, iterations: Infinity, fill: 'backwards' }))
+  turning = [face, mirror].flatMap((side) => [...side.children].map((strip, i) => strip.animate(
+    { transform: [`translateY(calc(var(--pitch) * ${1 - STRIP}))`, 'translateY(0)'] },
+    { duration: TURN, delay: i * 140, iterations: Infinity, fill: 'backwards', easing: 'cubic-bezier(.65, 0, .35, 1)' },
+  )))
 }
 function still() {
   for (const a of turning) a.cancel()
@@ -364,6 +370,7 @@ el.ticks.append(...Object.keys(YEARS).map((y) => {
   tick.className = `tick${y % 5 ? '' : ' five'}`
   tick.dataset.y = y
   tick.style.setProperty('--from-end', LAST - y)
+  tick.append(Object.assign(document.createElement('i'), { className: 'pulse' }))
   tick.innerHTML = `<span class="long">${y}</span><span class="short">’${y.slice(2)}</span>`
   return tick
 }))
