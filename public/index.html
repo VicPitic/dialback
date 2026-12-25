@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Backdate: your landing page, rebuilt in any year</title>
+<meta name="description" content="Enter your landing page and pick a year from 1995 to 2025. Backdate rebuilds it with the layouts, type and details of that year.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Backdate: your landing page, rebuilt in any year">
+<meta property="og:description" content="Enter your landing page and pick a year from 1995 to 2025. Get the page back as it would have been built then, with the source code.">
+<meta name="theme-color" content="#f3f3f1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141414'/%3E%3Cpath d='M16 4v24' stroke='%23ff3b1f' stroke-width='3'/%3E%3Cpath d='M7 18v10M25 18v10' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Comic+Neue:wght@700&family=DM+Sans:wght@700&family=Doto:wght@900&family=Instrument+Serif:ital@1&family=Inter:wght@600&family=Lato:wght@900&family=League+Gothic&family=Lobster&family=Michroma&family=Montserrat:wght@800&family=Nunito:wght@900&family=Open+Sans:wght@300&family=PT+Sans:wght@700&family=Poppins:wght@700&family=Raleway:wght@100&family=Roboto:wght@500&family=Silkscreen&family=Sora:wght@700&family=Special+Elite&family=Young+Serif&display=block&text=0123456789">
+<link rel="stylesheet" href="looks.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="stage" id="stage" data-year="2007">
+  <div class="year" id="year">
+    <div class="numeral" id="numeral" aria-hidden="true">2007</div>
+    <div class="caption" id="caption">
+      <p class="caption-title" id="captionTitle"></p>
+      <p id="captionText"></p>
+      <p class="caption-status" id="status" role="status"></p>
+      <p class="ticker" id="ticker" aria-hidden="true"></p>
+    </div>
+  </div>
+  <iframe class="page" id="page" title="Rebuilt landing page" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" allowfullscreen></iframe>
+  <pre class="code" id="code" tabindex="0" aria-label="Page source" hidden></pre>
+</main>
+
+<form class="console" id="form" novalidate>
+  <div class="dial" id="dial">
+    <div class="ticks" id="ticks" aria-hidden="true"></div>
+    <div class="needle" id="needle" aria-hidden="true"></div>
+    <input type="range" id="range" min="1995" max="2025" step="1" value="2007" aria-label="Year">
+  </div>
+  <div class="row">
+    <h1 class="brand"><b>Backdate</b> <span id="tagline">Your landing page, rebuilt the way another year would have built it. <a href="https://github.com/VicPitic/backdate" target="_blank" rel="noopener">Open source</a></span></h1>
+    <div class="tools" id="tools" hidden>
+      <div class="takes" id="takes">
+        <button type="button" class="icon" id="prev" aria-label="Previous version"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+        <span class="take-label"><span id="takeCount"></span> <b id="takeStyle"></b></span>
+        <button type="button" class="icon" id="next" aria-label="Next version"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+      <div class="actions">
+        <button type="button" class="text" id="toggle" aria-pressed="false">Code</button>
+        <button type="button" class="text" id="copy">Copy</button>
+        <button type="button" class="text" id="download">Download HTML</button>
+        <button type="button" class="text" id="full">Full Screen</button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="sr" for="url">Landing page address</label>
+      <input type="url" id="url" name="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourlandingpage.com…" aria-describedby="error">
+      <p class="error" id="error" role="alert" hidden><span id="errorText"></span> <a id="errorLink" href="https://github.com/VicPitic/backdate#run-it" target="_blank" rel="noopener" hidden>Get the code</a></p>
+    </div>
+    <button type="submit" class="go" id="go"><span id="goLabel">Rebuild in 2007</span></button>
+  </div>
+</form>
+<script type="module" src="app.js"></script>
+</body>
+</html>

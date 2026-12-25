@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ESNext", "module": "NodeNext", "moduleResolution": "NodeNext",
+    "strict": true, "noEmit": true, "allowJs": true, "checkJs": false, "skipLibCheck": true,
+    "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "types": ["node"]
+  },
+  "include": ["server.ts", "lib", "test", "public/years.js"]
+}

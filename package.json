@@ -1,0 +1,32 @@
+{
+  "name": "backdate",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Rebuild any landing page in the design language of a given year",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.ts",
+    "dev": "node --watch --env-file-if-exists=.env server.ts",
+    "test": "node --test",
+    "check": "tsc"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@hono/node-server": "^2.2.0",
+    "cheerio": "^1.2.0",
+    "hono": "^5.0.5",
+    "undici": "^8.14.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  },
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VicPitic/backdate.git"
+  }
+}

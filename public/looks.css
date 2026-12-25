@@ -1,0 +1,97 @@
+/* One look per year: the stage colours and how the numeral is drawn.
+   --bg, --ink and --text (caption face) are read by app.css. */
+.stage { --bg: #fff; --ink: #000; --text: Arial, Helvetica, sans-serif; }
+.numeral { --clip: none; }
+
+[data-year="1995"] { --bg: #c0c0c0; --ink: #000; --text: "Times New Roman", Times, serif; }
+[data-year="1995"] .numeral { font-family: "Times New Roman", Times, serif; color: #0000ee; text-decoration: underline; text-decoration-thickness: .035em; text-underline-offset: .08em; }
+
+[data-year="1996"] { --bg: #000; --ink: #ffef00; --text: "Comic Sans MS", "Comic Neue", cursive; background-image: radial-gradient(#fff 1px, transparent 1.4px), radial-gradient(#9ab 1px, transparent 1.3px), radial-gradient(#fff 1.4px, transparent 1.8px); background-size: 173px 149px, 97px 113px, 311px 277px; background-position: 20px 30px, 60px 80px, 140px 9px; }
+[data-year="1996"] .numeral { font-family: "Comic Sans MS", "Comic Neue", cursive; font-weight: 700; color: #ffef00; text-shadow: .02em .02em 0 #e00000, .04em .04em 0 #a00000; }
+
+[data-year="1997"] { --bg: #008080; --ink: #fff; }
+[data-year="1997"] .numeral { font-family: Arial, Helvetica, sans-serif; font-weight: 700; color: #c0c0c0; text-shadow: -.008em -.008em 0 #fff, -.014em -.014em 0 #fff, .008em .008em 0 #505050, .016em .016em 0 #404040, .04em .045em 0 #003c3c; }
+
+[data-year="1998"] { --bg: #fff; --ink: #222; --text: Georgia, serif; }
+[data-year="1998"] .numeral { font-family: "Arial Black", "Archivo Black", sans-serif; font-weight: 900; letter-spacing: -.06em; color: #f60; filter: drop-shadow(.03em .04em .03em rgb(0 0 0 / .5)); }
+
+[data-year="1999"] { --bg: #003366; --ink: #fff; --text: Verdana, Geneva, sans-serif; }
+[data-year="1999"] .numeral { font-family: Verdana, Geneva, sans-serif; font-weight: 700; letter-spacing: -.09em; color: #ff9900; }
+
+[data-year="2000"] { --bg: #b9d3e6; --ink: #14344d; --text: Verdana, sans-serif; background-image: radial-gradient(circle at 50% 45%, #f2f9ff 0, #b9d3e6 55%, #86adc9 100%); }
+[data-year="2000"] .numeral { font-family: Michroma, sans-serif; letter-spacing: -.06em; background: linear-gradient(#fff 12%, #9fb8cc 38%, #35526a 50%, #dbeaf5 54%, #8fabc1 74%, #fff 92%); background-clip: text; -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 .02em .015em rgb(20 50 80 / .55)); }
+
+[data-year="2001"] { --bg: #a9b0a2; --ink: #23281f; --text: Verdana, sans-serif; background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / .16) 0 1px, transparent 1px 5px); }
+[data-year="2001"] .numeral { font-family: Silkscreen, monospace; letter-spacing: -.08em; color: #f4f5ef; -webkit-font-smoothing: none; }
+
+[data-year="2002"] { --bg: #f4f6f8; --ink: #26323d; --text: "Lucida Grande", "Lucida Sans Unicode", sans-serif; background-image: repeating-linear-gradient(#fff 0 2px, #edf0f3 2px 4px); }
+[data-year="2002"] .numeral { font-family: "Lucida Grande", "PT Sans", sans-serif; font-weight: 700; letter-spacing: -.05em; background: linear-gradient(#d5ecff 14%, #5aa9f0 46%, #1668d6 50%, #3f9af2 72%, #a9e2ff 90%); background-clip: text; -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 .025em .02em rgb(10 60 140 / .45)); }
+
+[data-year="2003"] { --bg: #ebe6d3; --ink: #3d4a2c; --text: Georgia, serif; }
+[data-year="2003"] .numeral { font-family: Georgia, serif; font-style: italic; color: #a8442a; letter-spacing: -.04em; }
+
+[data-year="2004"] { --bg: #4180b6; --ink: #fff; --text: "Lucida Grande", Verdana, sans-serif; background-image: linear-gradient(#69aee7, #4180b6); }
+[data-year="2004"] .numeral { font-family: "Trebuchet MS", sans-serif; font-weight: 700; color: #fff; letter-spacing: -.04em; }
+
+[data-year="2005"] { --bg: #fff; --ink: #333; --text: "Lucida Grande", sans-serif; background-image: repeating-linear-gradient(135deg, #f5fbe8 0 12px, #fff 12px 24px); }
+[data-year="2005"] .numeral { font-family: Nunito, sans-serif; font-weight: 900; letter-spacing: -.05em; color: #7ab800; }
+
+[data-year="2006"] { --bg: #fff; --ink: #33566f; --text: "Lucida Grande", sans-serif; background-image: linear-gradient(#cfe8f8, #fff 58%); }
+[data-year="2006"] .numeral { font-family: Nunito, sans-serif; font-weight: 900; letter-spacing: -.05em; background: linear-gradient(#8fd2ff 18%, #38a3ea 49%, #0b78c8 50%, #2a9be6 85%); background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-box-reflect: below -.34em linear-gradient(transparent 52%, rgb(0 0 0 / .32)); }
+
+[data-year="2007"] { --bg: #000; --ink: #b5b5b5; --text: "Lucida Grande", "Myriad Pro", sans-serif; background-image: radial-gradient(ellipse 60% 45% at 50% 44%, #2c2f33, #000 100%); }
+[data-year="2007"] .numeral { font-family: "Myriad Pro", "PT Sans", sans-serif; font-weight: 700; letter-spacing: -.045em; background: linear-gradient(#fff 18%, #c9ccd0 50%, #83888e 84%); background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-box-reflect: below -.4em linear-gradient(transparent 50%, rgb(0 0 0 / .3)); }
+
+[data-year="2008"] { --bg: #3a281b; --ink: #ecdcbc; --text: Georgia, serif; background-image: repeating-linear-gradient(91deg, rgb(0 0 0 / .22) 0 2px, transparent 2px 9px, rgb(255 220 170 / .04) 9px 13px, transparent 13px 31px), linear-gradient(90deg, #3a281b, #54392a 48%, #33221a); }
+[data-year="2008"] .numeral { font-family: "Special Elite", "Courier New", monospace; color: #ecdcbc; letter-spacing: -.05em; }
+
+[data-year="2009"] { --bg: #474d53; --ink: #e3e7ea; --text: "Helvetica Neue", Arial, sans-serif; }
+[data-year="2009"] .numeral { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700; letter-spacing: -.055em; color: #25292d; text-shadow: 0 .008em 0 rgb(255 255 255 / .3), 0 -.004em 0 #000; }
+
+[data-year="2010"] { --bg: #f0e6cc; --ink: #43352b; --text: Georgia, serif; }
+[data-year="2010"] .numeral { font-family: Lobster, cursive; color: #1f8a86; text-shadow: .022em .022em 0 #f0e6cc, .04em .04em 0 #d9543a; }
+
+[data-year="2011"] { --bg: #cfc8bb; --ink: #40382e; --text: "Helvetica Neue", Arial, sans-serif; background-image: repeating-linear-gradient(0deg, rgb(90 70 40 / .1) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(255 255 255 / .22) 0 1px, transparent 1px 3px); }
+[data-year="2011"] .numeral { font-family: "League Gothic", Impact, sans-serif; letter-spacing: -.01em; color: #8b3a26; text-shadow: 0 .008em 0 rgb(255 255 255 / .75); }
+
+[data-year="2012"] { --bg: #00aba9; --ink: #fff; --text: "Segoe UI", "Open Sans", sans-serif; }
+[data-year="2012"] .numeral { font-family: "Segoe UI Light", "Open Sans", sans-serif; font-weight: 300; letter-spacing: -.06em; color: #fff; }
+
+[data-year="2013"] { --bg: #1abc9c; --ink: #fff; --text: Lato, "Helvetica Neue", sans-serif; }
+[data-year="2013"] .numeral { font-family: Lato, sans-serif; font-weight: 900; letter-spacing: -.03em; color: #fff; text-shadow: 0.012em 0.012em 0 #16a085, 0.024em 0.024em 0 #16a085, 0.036em 0.036em 0 #16a085, 0.048em 0.048em 0 #16a085, 0.060em 0.060em 0 #16a085, 0.072em 0.072em 0 #16a085, 0.084em 0.084em 0 #16a085, 0.096em 0.096em 0 #16a085, 0.108em 0.108em 0 #16a085, 0.120em 0.120em 0 #16a085, 0.132em 0.132em 0 #16a085, 0.144em 0.144em 0 #16a085, 0.156em 0.156em 0 #16a085, 0.168em 0.168em 0 #16a085, 0.180em 0.180em 0 #16a085, 0.192em 0.192em 0 #16a085, 0.204em 0.204em 0 #16a085, 0.216em 0.216em 0 #16a085, 0.228em 0.228em 0 #16a085, 0.240em 0.240em 0 #16a085, 0.252em 0.252em 0 #16a085, 0.264em 0.264em 0 #16a085, 0.276em 0.276em 0 #16a085, 0.288em 0.288em 0 #16a085, 0.300em 0.300em 0 #16a085, 0.312em 0.312em 0 #16a085, 0.324em 0.324em 0 #16a085, 0.336em 0.336em 0 #16a085, 0.348em 0.348em 0 #16a085, 0.360em 0.360em 0 #16a085, 0.372em 0.372em 0 #16a085, 0.384em 0.384em 0 #16a085, 0.396em 0.396em 0 #16a085, 0.408em 0.408em 0 #16a085, 0.420em 0.420em 0 #16a085, 0.432em 0.432em 0 #16a085, 0.444em 0.444em 0 #16a085, 0.456em 0.456em 0 #16a085, 0.468em 0.468em 0 #16a085, 0.480em 0.480em 0 #16a085, 0.492em 0.492em 0 #16a085, 0.504em 0.504em 0 #16a085, 0.516em 0.516em 0 #16a085, 0.528em 0.528em 0 #16a085, 0.540em 0.540em 0 #16a085, 0.552em 0.552em 0 #16a085, 0.564em 0.564em 0 #16a085, 0.576em 0.576em 0 #16a085, 0.588em 0.588em 0 #16a085, 0.600em 0.600em 0 #16a085, 0.612em 0.612em 0 #16a085, 0.624em 0.624em 0 #16a085, 0.636em 0.636em 0 #16a085, 0.648em 0.648em 0 #16a085, 0.660em 0.660em 0 #16a085, 0.672em 0.672em 0 #16a085, 0.684em 0.684em 0 #16a085, 0.696em 0.696em 0 #16a085, 0.708em 0.708em 0 #16a085, 0.720em 0.720em 0 #16a085, 0.732em 0.732em 0 #16a085, 0.744em 0.744em 0 #16a085, 0.756em 0.756em 0 #16a085, 0.768em 0.768em 0 #16a085, 0.780em 0.780em 0 #16a085, 0.792em 0.792em 0 #16a085, 0.804em 0.804em 0 #16a085, 0.816em 0.816em 0 #16a085, 0.828em 0.828em 0 #16a085, 0.840em 0.840em 0 #16a085, 0.852em 0.852em 0 #16a085, 0.864em 0.864em 0 #16a085, 0.876em 0.876em 0 #16a085, 0.888em 0.888em 0 #16a085; }
+
+[data-year="2014"] { --bg: #35495a; --ink: #fff; --text: "Helvetica Neue", sans-serif; background-image: radial-gradient(ellipse at 20% 110%, #c98a5e 0, transparent 55%), radial-gradient(ellipse at 85% -10%, #7f9db3 0, transparent 55%), linear-gradient(#35495a, #28323c); }
+[data-year="2014"] .numeral { font-family: Raleway, "Helvetica Neue", sans-serif; font-weight: 100; font-feature-settings: "lnum"; letter-spacing: -.03em; color: #fff; }
+
+[data-year="2015"] { --bg: #3f51b5; --ink: #fff; --text: Roboto, Arial, sans-serif; background-image: linear-gradient(115deg, #303f9f 0 34%, transparent 34%), linear-gradient(115deg, transparent 0 72%, #5c6bc0 72%); }
+[data-year="2015"] .numeral { font-family: Roboto, sans-serif; font-weight: 500; letter-spacing: -.05em; color: #fff; filter: drop-shadow(0 .02em .02em rgb(0 0 0 / .3)); }
+
+[data-year="2016"] { --bg: #1d1160; --ink: #ffd9ec; --text: Montserrat, "Helvetica Neue", sans-serif; background-image: linear-gradient(120deg, #1d1160, #4b1478 60%, #a5136f); }
+[data-year="2016"] .numeral { font-family: Montserrat, sans-serif; font-weight: 800; letter-spacing: -.06em; color: #ff4f9a; }
+
+[data-year="2017"] { --bg: #2f86c5; --ink: #fff; --text: "Helvetica Neue", Poppins, sans-serif; background-image: linear-gradient(35deg, #2a6fc0, #45cdb8 52%, #9fe07c); }
+[data-year="2017"] .numeral { font-family: Poppins, sans-serif; font-weight: 700; letter-spacing: -.04em; color: rgb(255 255 255 / .18); -webkit-text-stroke: .009em #fff; }
+
+[data-year="2018"] { --bg: #f3f0ff; --ink: #3b2f7d; --text: "DM Sans", "Helvetica Neue", sans-serif; background-image: radial-gradient(ellipse 42% 58% at 72% 40%, #ffd3c9 0 99%, transparent), radial-gradient(ellipse 34% 52% at 26% 60%, #ddd2ff 0 99%, transparent); }
+[data-year="2018"] .numeral { font-family: "DM Sans", sans-serif; font-weight: 700; letter-spacing: -.06em; background: linear-gradient(100deg, #6b4eff, #a04bf0 60%, #ff6f7d); background-clip: text; -webkit-background-clip: text; color: transparent; }
+
+[data-year="2019"] { --bg: #e9c9b3; --ink: #5a2f22; --text: Georgia, serif; }
+[data-year="2019"] .numeral { font-family: "Young Serif", Georgia, serif; letter-spacing: -.04em; color: #a2472c; }
+
+[data-year="2020"] { --bg: #e0e5ec; --ink: #4a5568; --text: "Helvetica Neue", sans-serif; }
+[data-year="2020"] .numeral { font-family: Nunito, sans-serif; font-weight: 900; letter-spacing: -.03em; color: #e0e5ec; text-shadow: .022em .022em .045em #9fabbd, -.022em -.022em .045em #fff; }
+
+[data-year="2021"] { --bg: #2a1a6b; --ink: #fff; --text: "Helvetica Neue", sans-serif; background-image: radial-gradient(circle at 24% 30%, #ff6fb5 0, transparent 38%), radial-gradient(circle at 74% 62%, #35c5ff 0, transparent 42%), radial-gradient(circle at 56% 18%, #8f6bff 0, transparent 40%), linear-gradient(#2a1a6b, #2a1a6b); }
+[data-year="2021"] .numeral { font-family: Sora, sans-serif; font-weight: 700; letter-spacing: -.07em; background: linear-gradient(160deg, rgb(255 255 255 / .85), rgb(255 255 255 / .22) 60%, rgb(255 255 255 / .5)); background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-stroke: .004em rgb(255 255 255 / .7); }
+
+[data-year="2022"] { --bg: #ff90e8; --ink: #000; --text: "Helvetica Neue", Arial, sans-serif; }
+[data-year="2022"] .numeral { font-family: "Archivo Black", "Arial Black", sans-serif; letter-spacing: -.04em; color: #ffc900; -webkit-text-stroke: .014em #000; paint-order: stroke fill; text-shadow: .035em .035em 0 #000; }
+
+[data-year="2023"] { --bg: #08090a; --ink: #8a8f98; --text: Inter, "Helvetica Neue", sans-serif; background-image: radial-gradient(ellipse 50% 60% at 50% 0, #2a2c4a, transparent), linear-gradient(#08090a, #08090a); }
+[data-year="2023"] .numeral { font-family: Inter, sans-serif; font-weight: 600; letter-spacing: -.07em; background: linear-gradient(#fff 25%, rgb(255 255 255 / .28) 88%); background-clip: text; -webkit-background-clip: text; color: transparent; }
+
+[data-year="2024"] { --bg: #dfe6ea; --ink: #26313a; --text: "Helvetica Neue", sans-serif; background-image: linear-gradient(#9dbdd6, #dfe6ea 62%, #eee9dc); }
+[data-year="2024"] .numeral { font-family: "Instrument Serif", Georgia, serif; font-style: italic; letter-spacing: -.04em; color: #fff; }
+
+[data-year="2025"] { --bg: #ecebe6; --ink: #1a1a1a; --text: ui-monospace, Menlo, monospace; background-image: radial-gradient(rgb(0 0 0 / .16) .8px, transparent 1px); background-size: 6px 6px; }
+[data-year="2025"] .numeral { font-family: Doto, monospace; font-weight: 900; letter-spacing: -.06em; color: #ff4d00; }
