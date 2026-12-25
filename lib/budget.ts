@@ -49,7 +49,7 @@ export class Budget {
   /** Books the worst case and returns a function that settles it, once, to the real cost. */
   reserve(worst: number): (actual: number) => void {
     if (this.spent + worst > this.limit)
-      throw new UserError('The free budget for this site is used up. Backdate is open source, so you can run it with your own key.', 'budget')
+      throw new UserError('The free rebuilds are all used up.', 'budget')
     this.#add(worst)
     let open = true
     return (actual) => {

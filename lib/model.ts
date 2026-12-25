@@ -25,22 +25,23 @@ export const budget = openBudget()
 
 export const backend = hasKey ? `Anthropic API, ${MODEL}` : `Claude Code CLI, ${MODEL}`
 
-export const generate = (system: string, user: string, signal: AbortSignal) =>
-  hasKey ? viaApi(system, user, signal) : viaCli(system, user, signal)
+/** With a visitor's own key the call is billed to them and never touches the budget. */
+export const generate = (system: string, user: string, signal: AbortSignal, ownKey?: string) =>
+  ownKey || hasKey ? viaApi(system, user, signal, ownKey) : viaCli(system, user, signal)
 
 function checkStop(reason: string | null | undefined) {
   if (reason === 'refusal') throw new UserError('The model declined to rebuild this page. Try another address.')
   if (reason === 'max_tokens') throw new UserError('This one ran too long and was cut off. Regenerate to try again.')
 }
 
-async function* viaApi(system: string, user: string, signal: AbortSignal): AsyncGenerator<string> {
-  const settle = budget?.reserve(worstCase(MODEL, system + user, MAX_TOKENS))
+async function* viaApi(system: string, user: string, signal: AbortSignal, ownKey?: string): AsyncGenerator<string> {
+  const settle = ownKey ? undefined : budget?.reserve(worstCase(MODEL, system + user, MAX_TOKENS))
   const started = Date.now()
   let input: Anthropic.Usage | null = null
   // Set to the real cost as soon as it is known.
   let spent: number | null = null
   try {
-    const stream = new Anthropic().messages.stream({
+    const stream = new Anthropic(ownKey ? { apiKey: ownKey, authToken: null } : {}).messages.stream({
       model: MODEL,
       max_tokens: MAX_TOKENS,
       output_config: { effort: EFFORT },
@@ -52,11 +53,18 @@ async function* viaApi(system: string, user: string, signal: AbortSignal): Async
       if (e.type === 'content_block_delta' && e.delta.type === 'text_delta') yield e.delta.text
     }
     const { usage, stop_reason } = await stream.finalMessage()
-    if (budget) spent = cost(MODEL, usage)
+    if (settle) spent = cost(MODEL, usage)
     checkStop(stop_reason)
   } catch (e) {
     // Turned away before anything was generated, so nothing was billed.
     if (e instanceof Anthropic.APIError && e.status && !input) spent = 0
+    if (ownKey && e instanceof Anthropic.APIError && e.status && e.status < 500) {
+      // Never pass this error on to the log: it belongs to someone else's account.
+      if (e.status === 401 || e.status === 403) throw new UserError('Anthropic did not accept that API key. Check it and try again.', 'key')
+      if (e.status === 402 || /credit balance/i.test(e.message)) throw new UserError('That API key has no credit left. Add some in the Claude Console, or use another key.', 'key')
+      if (e.status === 429) throw new UserError('Your API key has reached its rate limit. Wait a minute and try again.')
+      throw new UserError(`Anthropic turned the request down (${e.status}). Check that your key can use ${MODEL}.`, 'key')
+    }
     if (e instanceof Anthropic.AuthenticationError) throw new UserError('The Anthropic API key was rejected. Check ANTHROPIC_API_KEY.')
     if (e instanceof Anthropic.RateLimitError) throw new UserError('Too many requests right now. Wait a minute and regenerate.')
     throw e

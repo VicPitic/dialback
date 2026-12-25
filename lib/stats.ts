@@ -50,7 +50,9 @@ export class Stats {
     const count = Object.fromEntries(this.#rows('select name, count(*) n from events where day >= ? group by name', from).map((r) => [r.name, r.n]))
     const top = (column: string, name: string) =>
       this.#rows(`select ${column} label, count(*) n from events where name = ? and day >= ? and ${column} is not null group by 1 order by n desc limit 10`, name, from)
+    const own = this.#rows(`select count(*) n from events where name = 'done' and reason = 'own key' and day >= ?`, from)[0].n as number
     return {
+      own,
       count: count as Record<string, number>,
       seconds: this.#rows(`select round(avg(seconds)) s from events where name = 'done' and day >= ?`, from)[0].s as number | null,
       days: list.map((day) => ({ day, visitors: 0, views: 0, done: 0, ...daily.get(day) })),
@@ -76,13 +78,13 @@ export function statsPage(r: ReturnType<Stats['report']>, budget: { spent: numbe
   const of = (k: string) => r.count[k] ?? 0
   const tiles: [string, string, string][] = [
     ['Visits', num(of('view')), `${num(r.days.at(-1)!.visitors)} today`],
-    ['Pages rebuilt', num(of('done')), r.seconds ? `${r.seconds}s on average` : ''],
+    ['Pages rebuilt', num(of('done')), r.seconds ? `${r.seconds}s on average, ${num(r.own)} with own key` : ''],
     ['Code taken', num(of('download') + of('copy')), `${num(of('download'))} downloads, ${num(of('copy'))} copies`],
     ['Did not finish', num(of('failed') + of('stopped')), `${num(of('failed'))} failed, ${num(of('stopped'))} stopped`],
   ]
   if (budget) tiles.push(['Spent', `$${budget.spent.toFixed(2)}`, `of $${budget.limit}`])
   return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>Backdate stats</title><style>
+<title>Dialback stats</title><style>
 *{box-sizing:border-box;margin:0}body{max-width:1080px;margin:auto;padding:32px 24px 64px;background:#f3f3f1;color:#141414;font:15px/1.4 "Helvetica Neue",Arial,sans-serif}
 h1{font-size:22px}h1+p{color:#62625e}h2{font-size:15px;margin-bottom:12px}section{margin-top:40px;min-width:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px;margin-top:28px;padding:0}.tiles div{border-top:1px solid #141414;padding-top:10px}
@@ -96,7 +98,7 @@ dt{color:#62625e}dd{margin:0;color:#62625e;font-size:13px}dd b{display:block;fon
 .tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 32px}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-top:1px solid #d3d3ce}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 details{margin-top:40px}summary{cursor:pointer;font-weight:700}details table{margin-top:12px}th{text-align:right;font-weight:400;color:#62625e}th:first-child{text-align:left}details td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.bars li:not(:nth-child(5n+1)) small{display:none}}
-</style><h1>Backdate</h1><p>Last ${r.days.length} days, UTC</p>
+</style><h1>Dialback</h1><p>Last ${r.days.length} days, UTC</p>
 <dl class="tiles">${tiles.map(([k, v, sub]) => `<div><dt>${k}</dt><dd><b>${v}</b>${sub}</dd></div>`).join('')}</dl>
 ${bars('Visitors per day', r.days.map((d, i) => ({ label: `visitors, ${short(d.day)}`, tick: i % 5 ? '' : short(d.day), n: d.visitors })))}
 ${bars('Pages rebuilt per day', r.days.map((d, i) => ({ label: `rebuilt, ${short(d.day)}`, tick: i % 5 ? '' : short(d.day), n: d.done })))}

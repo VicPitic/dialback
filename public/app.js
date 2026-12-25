@@ -2,7 +2,7 @@ import { FIRST, LAST, YEARS } from './years.js'
 
 const $ = (id) => document.getElementById(id)
 const el = Object.fromEntries(['stage', 'year', 'numeral', 'captionTitle', 'captionText', 'status', 'ticker', 'page', 'code', 'form', 'dial', 'ticks',
-  'needle', 'range', 'tools', 'prev', 'next', 'takeCount', 'takeStyle', 'toggle', 'copy', 'download', 'full', 'url', 'error', 'errorText', 'errorLink', 'go', 'goLabel'].map((id) => [id, $(id)]))
+  'needle', 'range', 'tools', 'prev', 'next', 'takeCount', 'takeStyle', 'toggle', 'copy', 'download', 'full', 'url', 'error', 'keys', 'keysForm', 'keysTitle', 'keysText', 'key', 'keyError', 'keyOpen', 'keyForget', 'keyClose', 'go', 'goLabel'].map((id) => [id, $(id)]))
 
 // Counts visits and downloads on this same server, and only if it keeps stats (lib/stats.ts).
 const count = (name, props) => navigator.sendBeacon?.('api/event', new Blob([JSON.stringify({ name, ...props })], { type: 'application/json' }))
@@ -11,7 +11,7 @@ const count = (name, props) => navigator.sendBeacon?.('api/event', new Blob([JSO
  * takes: every finished page {id, url, year, style, html}
  * job:   the one being written, same shape plus {phase, started, abort}
  * What is on stage follows from the address, the year, and the picked take. */
-const STORE = 'backdate.takes'
+const STORE = 'dialback.takes'
 const params = new URLSearchParams(location.search)
 const inRange = (y) => Number.isInteger(y) && y >= FIRST && y <= LAST
 let takes = load()
@@ -154,8 +154,9 @@ function pickStyle(list) {
 }
 
 function fail(message, code) {
-  setText(el.errorText, message)
-  el.errorLink.hidden = !(code === 'budget' || code === 'limit')
+  // Out of free rebuilds, or a key that was turned down: both are settled in the key dialog.
+  if (code === 'limit' || code === 'budget' || code === 'key') { askForKey(message, code); return }
+  setText(el.error, message)
   el.error.hidden = false
   el.url.setAttribute('aria-invalid', 'true')
 }
@@ -180,7 +181,7 @@ async function rebuild() {
   schedule()
   try {
     const res = await fetch('api/rebuild', {
-      method: 'POST', signal: mine.abort.signal, headers: { 'content-type': 'application/json' },
+      method: 'POST', signal: mine.abort.signal, headers: { 'content-type': 'application/json', ...(ownKey && { 'x-anthropic-key': ownKey }) },
       body: JSON.stringify({
         url: el.url.value.trim(), year, style: mine.style,
         previous: list.map((t) => `${styleName(t)}: ${t.html.match(/<!--\s*layout:\s*([\s\S]*?)-->/i)?.[1].trim() ?? ''}`),
@@ -212,13 +213,59 @@ async function rebuild() {
     picked.set(keyOf(mine), id)
     save()
   } catch (e) {
-    if (e.name !== 'AbortError') fail(e instanceof TypeError ? 'The connection to Backdate was lost. Try again.' : e.message, e.code)
+    if (e.name !== 'AbortError') fail(e instanceof TypeError ? 'The connection was lost. Try again.' : e.message, e.code)
   } finally {
     clearInterval(clock)
     if (job === mine) job = null
     schedule()
   }
 }
+
+/* ── Own key ────────────────────────────────────────────────────────────────
+ * Kept for this tab only. The rebuilt pages run in a frame that cannot read it. */
+const KEY = 'dialback.key'
+let ownKey = sessionStorage.getItem(KEY) ?? ''
+let resume = false // carry on with the rebuild that was turned away
+
+function setKey(value) {
+  ownKey = value
+  if (value) sessionStorage.setItem(KEY, value)
+  else sessionStorage.removeItem(KEY)
+  setText(el.keyOpen, value ? 'Using your key' : 'Use your own key')
+}
+function askForKey(message, code) {
+  const rejected = code === 'key'
+  if (rejected) setKey('')
+  resume = Boolean(code)
+  setText(el.keysTitle, code && !rejected ? message : 'Use your own API key')
+  setText(el.keyError, rejected ? message : '')
+  el.keyError.hidden = !rejected
+  el.key.toggleAttribute('aria-invalid', rejected)
+  el.key.value = ownKey
+  el.keyForget.hidden = !ownKey
+  if (!el.keys.open) el.keys.showModal()
+  el.key.focus()
+}
+el.keyOpen.hidden = !document.querySelector('meta[name="limited"]')
+setKey(ownKey)
+el.keyOpen.addEventListener('click', () => askForKey())
+el.keyClose.addEventListener('click', () => el.keys.close())
+el.keyForget.addEventListener('click', () => { setKey(''); el.keys.close() })
+el.keys.addEventListener('click', (e) => { if (e.target === el.keys) el.keys.close() })
+el.keysForm.addEventListener('submit', (e) => {
+  e.preventDefault()
+  const value = el.key.value.trim()
+  if (!/^sk-ant-[\w-]{20,300}$/.test(value)) {
+    setText(el.keyError, 'That does not look like an Anthropic API key. They start with sk-ant-.')
+    el.keyError.hidden = false
+    el.key.setAttribute('aria-invalid', 'true')
+    el.key.focus()
+    return
+  }
+  setKey(value)
+  el.keys.close()
+  if (resume && !job) rebuild()
+})
 
 /* ── Controls ───────────────────────────────────────────────────────────── */
 el.form.addEventListener('submit', (e) => {

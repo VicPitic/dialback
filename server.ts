@@ -14,6 +14,7 @@ import { Limiter, visitor } from './lib/limit.ts'
 import { backend, budget, generate } from './lib/model.ts'
 import { normalizeUrl, readPage, UserError } from './lib/page.ts'
 import { SYSTEM, userMessage } from './lib/prompt.ts'
+import { Quota } from './lib/quota.ts'
 import { type Event, Stats, statsPage } from './lib/stats.ts'
 import { YEARS } from './public/years.js'
 
@@ -21,9 +22,8 @@ const { env } = process
 const app = new Hono()
 
 // All of these are off unless set, so a copy on your own machine has no limits.
-const perDay = Number(env.REBUILDS_PER_DAY || 0)
-const rebuilds = new Limiter(perDay)
-const reads = new Limiter(perDay * 5)
+const free = new Quota(Number(env.FREE_REBUILDS || 0), env.DATA_DIR)
+const tries = new Limiter(free.max ? 60 : 0, 60 * 60_000)
 const maxRunning = Number(env.MAX_RUNNING || Infinity)
 let running = 0
 
@@ -61,11 +61,11 @@ app.post('/api/event', bodyLimit({ maxSize: 2000 }), async (c) => {
 })
 
 if (stats && env.STATS_PASSWORD) {
-  const tries = new Limiter(20, 60 * 60_000)
+  const logins = new Limiter(20, 60 * 60_000)
   app.use('/stats', async (c, next) => {
-    if (tries.full(who(c))) return c.text('Too many tries. Wait an hour.', 429)
+    if (logins.full(who(c))) return c.text('Too many tries. Wait an hour.', 429)
     if (c.req.header('authorization')) {
-      const undo = tries.use(who(c))
+      const undo = logins.use(who(c))
       await next()
       if (c.res.status !== 401) undo()
     } else await next()
@@ -83,18 +83,27 @@ app.post('/api/rebuild', bodyLimit({ maxSize: 32_000, onError: (c) => c.json({ e
     return c.json({ error: 'Send a url, a year and a style.' }, 400)
   const previous = (Array.isArray(body.previous) ? body.previous : []).slice(-6).map((p: unknown) => String(p).slice(0, 300))
 
+  // A visitor's own key is used for this one call. It is never stored or logged.
+  const ownKey = c.req.header('x-anthropic-key')
+  if (ownKey !== undefined && !/^sk-ant-[\w-]{20,300}$/.test(ownKey))
+    return c.json({ error: 'That does not look like an Anthropic API key. They start with sk-ant-.', code: 'key' }, 400)
+
   const ip = who(c)
-  if (rebuilds.full(ip) || reads.full(ip)) {
-    count(c, { name: 'turned away', year, reason: 'daily limit' })
-    return c.json({ error: `That was your ${perDay} free rebuilds for today. Come back tomorrow, or run Backdate yourself with your own key.`, code: 'limit' }, 429)
+  if (tries.full(ip)) {
+    count(c, { name: 'turned away', year, reason: 'too many tries' })
+    return c.json({ error: 'That is a lot of tries in one hour. Take a break and come back.' }, 429)
+  }
+  if (!ownKey && free.empty(ip)) {
+    count(c, { name: 'turned away', year, reason: 'free rebuilds used' })
+    return c.json({ error: `You have used your ${free.max === 1 ? 'free rebuild' : `${free.max} free rebuilds`}.`, code: 'limit' }, 429)
   }
   if (running >= maxRunning) {
     count(c, { name: 'turned away', year, reason: 'too busy' })
     return c.json({ error: 'A lot of people are rebuilding pages right now. Try again in a minute.', code: 'busy' }, 503)
   }
   running++
-  reads.use(ip)
-  const giveBack = rebuilds.use(ip)
+  tries.use(ip)
+  const giveBack = ownKey ? () => {} : free.use(ip)
 
   const abort = new AbortController()
   c.req.raw.signal.addEventListener('abort', () => abort.abort())
@@ -107,7 +116,7 @@ app.post('/api/rebuild', bodyLimit({ maxSize: 32_000, onError: (c) => c.json({ e
     // Empty messages keep proxies from closing the connection while the model thinks.
     const beat = setInterval(() => { send({}).catch(() => {}) }, 10_000)
     const started = Date.now()
-    let size = 0
+    let size = 0, asked = false
     const styleName = YEARS[year].styles[style][0], seconds = () => Math.round((Date.now() - started) / 1000)
     try {
       const url = normalizeUrl(body.url)
@@ -115,17 +124,22 @@ app.post('/api/rebuild', bodyLimit({ maxSize: 32_000, onError: (c) => c.json({ e
       const page = await readPage(url, abort.signal)
       await send({ status: 'designing', title: page.title })
       const pass = documentOnly()
-      for await (const text of generate(SYSTEM, userMessage(page.outline, { year, style, previous }), abort.signal)) {
+      asked = true
+      for await (const text of generate(SYSTEM, userMessage(page.outline, { year, style, previous }), abort.signal, ownKey)) {
         const html = pass(text)
         if (html) { size += html.length; await send({ html }) }
       }
       if (abort.signal.aborted) throw abort.signal.reason
       if (size < 500) throw new UserError('The model returned no page. Regenerate to try again.')
       await send({ done: true })
-      count(c, { name: 'done', year, style: styleName, seconds: seconds() })
+      count(c, { name: 'done', year, style: styleName, seconds: seconds(), reason: ownKey && 'own key' })
       console.log(`${year} ${styleName}: ${(size / 1024).toFixed(1)} KB in ${seconds()}s`)
     } catch (e) {
-      if (abort.signal.aborted) { count(c, { name: 'stopped', year, style: styleName, seconds: seconds() }); return }
+      if (abort.signal.aborted) {
+        if (!asked) giveBack()
+        count(c, { name: 'stopped', year, style: styleName, seconds: seconds() })
+        return
+      }
       // A visitor who got no page keeps their turn.
       if (!size) giveBack()
       const known = e instanceof UserError
@@ -150,7 +164,7 @@ app.use('*', serveStatic({ root: './public' }))
 
 const port = Number(env.PORT || 4195)
 const server = serve({ fetch: app.fetch, port, hostname: env.HOST || '127.0.0.1' }, () => {
-  console.log(`Backdate on http://localhost:${port} (${backend})`)
+  console.log(`Dialback on http://localhost:${port} (${backend})`)
   if (budget) console.log(`spent $${budget.spent.toFixed(2)} of $${budget.limit}`)
 })
 

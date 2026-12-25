@@ -1,5 +1,5 @@
 {
-  "name": "backdate",
+  "name": "dialback",
   "version": "1.0.0",
   "type": "module",
   "description": "Rebuild any landing page in the design language of a given year",
@@ -27,6 +27,6 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/VicPitic/backdate.git"
+    "url": "git+https://github.com/VicPitic/dialback.git"
   }
 }

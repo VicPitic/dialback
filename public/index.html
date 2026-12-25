@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Backdate: your landing page, rebuilt in any year</title>
-<meta name="description" content="Enter your landing page and pick a year from 1995 to 2025. Backdate rebuilds it with the layouts, type and details of that year.">
+<title>Dialback: your landing page, rebuilt in any year</title>
+<meta name="description" content="Enter your landing page and pick a year from 1995 to 2025. Dialback rebuilds it with the layouts, type and details of that year.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Backdate: your landing page, rebuilt in any year">
+<meta property="og:title" content="Dialback: your landing page, rebuilt in any year">
 <meta property="og:description" content="Enter your landing page and pick a year from 1995 to 2025. Get the page back as it would have been built then, with the source code.">
 <meta name="theme-color" content="#f3f3f1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141414'/%3E%3Cpath d='M16 4v24' stroke='%23ff3b1f' stroke-width='3'/%3E%3Cpath d='M7 18v10M25 18v10' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
@@ -39,7 +39,7 @@
     <input type="range" id="range" min="1995" max="2025" step="1" value="2007" aria-label="Year">
   </div>
   <div class="row">
-    <h1 class="brand"><b>Backdate</b> <span id="tagline">Your landing page, rebuilt the way another year would have built it. <a href="https://github.com/VicPitic/backdate" target="_blank" rel="noopener">Open source</a></span></h1>
+    <h1 class="brand"><b>Dialback</b> <span id="tagline">Your landing page, rebuilt the way another year would have built it. <a href="https://github.com/VicPitic/dialback" target="_blank" rel="noopener">Open source</a><button type="button" class="link" id="keyOpen" hidden>Use your own key</button></span></h1>
     <div class="tools" id="tools" hidden>
       <div class="takes" id="takes">
         <button type="button" class="icon" id="prev" aria-label="Previous version"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
@@ -56,11 +56,28 @@
     <div class="field">
       <label class="sr" for="url">Landing page address</label>
       <input type="url" id="url" name="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourlandingpage.com…" aria-describedby="error">
-      <p class="error" id="error" role="alert" hidden><span id="errorText"></span> <a id="errorLink" href="https://github.com/VicPitic/backdate#run-it" target="_blank" rel="noopener" hidden>Get the code</a></p>
+      <p class="error" id="error" role="alert" hidden></p>
     </div>
     <button type="submit" class="go" id="go"><span id="goLabel">Rebuild in 2007</span></button>
   </div>
 </form>
+
+<dialog id="keys" aria-labelledby="keysTitle">
+  <form id="keysForm" method="dialog" novalidate>
+    <h2 id="keysTitle">Use your own API key</h2>
+    <p id="keysText">Keep rebuilding with your own Anthropic key. A page costs you about 6 cents.</p>
+    <label for="key">Anthropic API key</label>
+    <input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…" aria-describedby="keyError keyNote">
+    <p class="key-error" id="keyError" role="alert" hidden></p>
+    <p class="note" id="keyNote">Passed to Anthropic for your rebuilds and never stored on this server. Your browser forgets it when you close the tab. <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Get a key</a></p>
+    <div class="keys-row">
+      <button type="submit" class="go" id="keyUse">Use My Key</button>
+      <button type="button" class="text" id="keyForget" hidden>Remove Key</button>
+      <button type="button" class="text" id="keyClose">Close</button>
+    </div>
+    <p class="keys-foot">Or run it yourself: <a href="https://github.com/VicPitic/dialback#run-it" target="_blank" rel="noopener">Dialback is open source</a>.</p>
+  </form>
+</dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>

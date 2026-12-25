@@ -102,7 +102,7 @@ const CHROME = [
 
 async function renderInChrome(url: string, signal: AbortSignal): Promise<string> {
   if (!CHROME) return ''
-  const profile = await mkdtemp(join(tmpdir(), 'backdate-chrome-'))
+  const profile = await mkdtemp(join(tmpdir(), 'dialback-chrome-'))
   try {
     return await new Promise<string>((resolve) => {
       execFile(CHROME, [

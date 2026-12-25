@@ -1,10 +1,10 @@
-# Backdate
+# Dialback
 
 Your landing page, rebuilt the way another year would have built it.
 
-Enter an address and pick a year from 1995 to 2025. Backdate reads the page and writes it again as one HTML file, using the layouts, type and details of that year. Regenerate moves on to another style from the same year. Copy or download the source of any version and do what you like with it.
+Enter an address and pick a year from 1995 to 2025. Dialback reads the page and writes it again as one HTML file, using the layouts, type and details of that year. Regenerate moves on to another style from the same year. Copy or download the source of any version and do what you like with it.
 
-**Try it: [backdate.vic.ceo](https://backdate.vic.ceo)**
+**Try it: [dialback.up.railway.app](https://dialback.up.railway.app)**. You get two free rebuilds, then you can go on with your own Anthropic API key.
 
 ![vic.ceo rebuilt in 1996, 2003, 2009 and 2013](docs/examples.png)
 
@@ -13,8 +13,8 @@ Enter an address and pick a year from 1995 to 2025. Backdate reads the page and 
 You need Node 22.18 or newer.
 
 ```bash
-git clone https://github.com/VicPitic/backdate.git
-cd backdate
+git clone https://github.com/VicPitic/dialback.git
+cd dialback
 npm install
 npm start        # http://localhost:4195
 ```
@@ -48,8 +48,8 @@ Every rebuild costs money, so set limits before you share a link. They are all o
 | Variable | |
 |---|---|
 | `BUDGET_USD` | The most this copy may ever spend on the API. Once it is reached, rebuilds stop |
-| `DATA_DIR` | A folder that survives restarts. Holds the spending ledger and the stats |
-| `REBUILDS_PER_DAY` | Rebuilds per visitor per day |
+| `DATA_DIR` | A folder that survives restarts. Holds the spending ledger, the free rebuild counts and the stats |
+| `FREE_REBUILDS` | Rebuilds per visitor, in total. After that they can use their own API key, which is billed to them and does not count towards the budget |
 | `MAX_RUNNING` | Rebuilds at the same time |
 | `CLIENT_IP_HEADER` | The header in which your proxy puts the visitor's IP, such as `x-real-ip`. Without it, everyone behind a proxy counts as one visitor. Only name a header that the proxy overwrites |
 | `STATS_PASSWORD` | Turns on `/stats` (user `admin`) |
@@ -60,7 +60,7 @@ There is a `Dockerfile`. Run one instance only, because the ledger is a file. Th
 
 The image leaves Chrome out on purpose. Fetches made by the server are kept away from private networks, but a browser would make its own.
 
-**Privacy.** With `DATA_DIR` set, the server counts visits, rebuilds and downloads by year and style. It sets no cookies and does not store IP addresses or the addresses people enter. The text of the page being rebuilt is sent to Anthropic.
+**Privacy.** With `DATA_DIR` set, the server counts visits, rebuilds and downloads by year and style. With `FREE_REBUILDS` set, it also keeps a keyed hash of each visitor's IP address, to count their free rebuilds. It sets no cookies and does not store IP addresses themselves, API keys, or the addresses people enter. A visitor's API key stays in their browser tab, passes through the server with each rebuild, and is not logged. The text of the page being rebuilt is sent to Anthropic.
 
 ## Licence
 

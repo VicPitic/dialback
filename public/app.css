@@ -60,10 +60,11 @@ button { touch-action: manipulation; cursor: pointer; }
 .row { display: flex; align-items: center; gap: 16px; padding: 10px var(--pad) 18px; min-height: 76px; }
 .brand { flex: 1 1 0; min-width: 0; font-size: 15px; font-weight: 400; color: var(--muted); }
 .brand b { font-weight: 700; color: var(--panel-ink); margin-right: 6px; }
-.brand a { color: var(--panel-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.brand a { white-space: nowrap; color: var(--panel-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .brand a:hover { text-decoration-thickness: 2px; }
-.error a { color: inherit; font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
-:is(.brand, .error) a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 1px; }
+.brand .link { margin-left: 12px; padding: 0; border: 0; background: none; color: var(--panel-ink); text-decoration: underline 1px; text-underline-offset: 3px; white-space: nowrap; }
+.brand .link:hover { text-decoration-thickness: 2px; }
+:is(.brand, dialog) a:focus-visible, .link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 1px; }
 .has-page .brand { flex: 0 0 auto; }
 .has-page .brand span { display: none; }
 
@@ -83,6 +84,25 @@ button { touch-action: manipulation; cursor: pointer; }
 .go { flex: none; height: 48px; min-width: 164px; padding: 0 22px; border: 0; border-radius: 4px; background: var(--panel-ink); color: #fff; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; transition: transform 140ms var(--ease-out), background-color 140ms ease; }
 .go:active { transform: scale(.97); }
 .go.busy { background: #fff; color: var(--panel-ink); box-shadow: inset 0 0 0 1px var(--panel-ink); }
+
+/* ── Own key ── */
+dialog {
+  width: min(440px, calc(100vw - 32px)); margin: auto; padding: 28px; border: 0; border-radius: 6px; background: var(--panel); color: var(--panel-ink);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(8px); }
+}
+dialog::backdrop { background: rgb(20 20 20 / .55); }
+dialog h2 { font-size: 22px; line-height: 1.2; text-wrap: balance; }
+dialog h2 + p { margin: 8px 0 20px; }
+dialog label { display: block; margin-bottom: 6px; font-weight: 700; }
+dialog a { color: inherit; text-underline-offset: 3px; }
+dialog input { width: 100%; height: 48px; padding: 0 16px; border: 1px solid #8b8b85; border-radius: 4px; background: #fff; font-size: 16px; }
+dialog input:focus-visible { outline: 2px solid var(--panel-ink); outline-offset: 0; }
+dialog input[aria-invalid] { border-color: #b3200a; }
+.key-error { margin-top: 8px; color: #b3200a; font-weight: 700; }
+.note { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.keys-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.keys-foot { padding-top: 16px; border-top: 1px solid var(--line); }
 
 .tools { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .takes { display: flex; align-items: center; min-width: 0; }
@@ -128,4 +148,4 @@ button { touch-action: manipulation; cursor: pointer; }
   .numeral { top: 40%; }
 }
 @media (max-height: 560px) { .caption { font-size: 14px; bottom: 16px; } .numeral { top: 40%; } }
-@media (prefers-reduced-motion: reduce) { .page.on, .go, .icon, .text, .error { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .page.on, .go, .icon, .text, .error, dialog { transition: none; } }

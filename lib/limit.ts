@@ -1,4 +1,4 @@
-// Per-visitor limits, kept in memory. Off unless a number is set.
+// Short-term limits against hammering, kept in memory. See quota.ts for free rebuilds.
 import { isIPv6 } from 'node:net'
 
 const DAY = 24 * 60 * 60_000

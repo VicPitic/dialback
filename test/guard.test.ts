@@ -7,9 +7,10 @@ import { Budget, cost, worstCase } from '../lib/budget.ts'
 import { head } from '../lib/head.ts'
 import { Limiter, visitor } from '../lib/limit.ts'
 import { UserError } from '../lib/page.ts'
+import { Quota } from '../lib/quota.ts'
 import { Stats, statsPage } from '../lib/stats.ts'
 
-const dir = () => mkdtempSync(join(tmpdir(), 'backdate-test-'))
+const dir = () => mkdtempSync(join(tmpdir(), 'dialback-test-'))
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`)
 
 test('cost follows the price list, and unlisted models are refused', () => {
@@ -51,6 +52,21 @@ test('visitors get their number of uses per window, and can be given one back', 
   l.use('a', 30)
   assert.ok(l.full('a', 500) && !l.full('a', 1005))
   assert.ok(!new Limiter(0).full('a'))
+})
+
+test('free rebuilds are counted in total, survive a restart, and store no address', () => {
+  const d = dir(), q = new Quota(2, d)
+  q.use('1.2.3.4')
+  const undo = q.use('1.2.3.4')
+  assert.ok(q.empty('1.2.3.4') && !q.empty('5.6.7.8'))
+  undo(); undo()
+  assert.ok(!q.empty('1.2.3.4'))
+  q.use('1.2.3.4')
+  assert.ok(new Quota(2, d).empty('1.2.3.4'))
+  assert.ok(!readFileSync(join(d, 'quota.db')).includes('1.2.3.4'))
+  const open = new Quota(0)
+  open.use('a')
+  assert.ok(!open.empty('a'))
 })
 
 test('an IPv6 network counts as one visitor', () => {
