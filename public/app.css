@@ -83,13 +83,22 @@ button { touch-action: manipulation; cursor: pointer; }
 .row { display: flex; align-items: center; gap: 16px; padding: 10px var(--pad) 18px; min-height: 76px; }
 .brand { flex: 1 1 0; min-width: 0; font-size: 15px; font-weight: 400; color: var(--muted); }
 .brand b { font-weight: 700; color: var(--panel-ink); margin-right: 6px; }
-.brand a { white-space: nowrap; color: var(--panel-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.brand a:hover { text-decoration-thickness: 2px; }
-.brand .link { margin-left: 12px; padding: 0; border: 0; background: none; color: var(--panel-ink); text-decoration: underline 1px; text-underline-offset: 3px; white-space: nowrap; }
+.brand .link { padding: 0; border: 0; background: none; color: var(--panel-ink); text-decoration: underline 1px; text-underline-offset: 3px; white-space: nowrap; }
 .brand .link:hover { text-decoration-thickness: 2px; }
-:is(.brand, dialog) a:focus-visible, .link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 1px; }
+dialog a:focus-visible, .link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 1px; }
 .has-page .brand { flex: 0 0 auto; }
 .has-page .brand span { display: none; }
+
+.star {
+  flex: none; display: flex; align-items: center; height: 48px; padding: 0 16px; gap: 9px; border: 1px solid #8b8b85; border-radius: 4px;
+  color: var(--panel-ink); font-size: 16px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms var(--ease-out);
+}
+.star svg { width: 18px; height: 18px; fill: currentColor; }
+.star:active { transform: scale(.97); }
+.star:focus-visible { outline: 2px solid var(--panel-ink); outline-offset: 2px; }
+.stars { padding-left: 10px; border-left: 1px solid var(--line); font-weight: 500; font-variant-numeric: tabular-nums; }
+.has-page .star .where { display: none; }
 
 .field { position: relative; flex: 0 1 420px; min-width: 0; }
 .has-page .field { flex: 0 1 260px; }
@@ -142,6 +151,7 @@ dialog input[aria-invalid] { border-color: #b3200a; }
 :is(.go, .icon, .text):focus-visible { outline: 2px solid var(--panel-ink); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
   .go:hover { background: #3a3a38; }
+  .star:hover { background: #e4e4e0; border-color: var(--panel-ink); }
   .go.busy:hover { background: #e6e6e2; }
   :is(.icon, .text):not(:disabled, [aria-pressed="true"]):hover { background: #e4e4e0; }
 }
@@ -149,18 +159,28 @@ dialog input[aria-invalid] { border-color: #b3200a; }
 @media (max-width: 1180px) {
   .tick .long { display: none; }
   .tick .short { display: inline; }
+}
+@media (max-width: 1440px) { .has-page .field { flex-basis: 180px; } }
+@media (max-width: 1340px) {
   .has-page .row { flex-wrap: wrap; gap: 6px 12px; padding-bottom: 14px; }
   .has-page .brand { display: none; }
-  .has-page .tools { flex: 1 0 100%; }
+  .has-page .tools { flex: 1 0 100%; order: -1; }
   .has-page .field { flex: 1 1 0; }
+}
+@media (max-width: 1020px) {
+  .row { flex-wrap: wrap; gap: 10px 12px; }
+  .brand { flex: 1 1 calc(100% - 260px); }
+  .field { flex: 1 1 300px; }
 }
 @media (max-width: 760px) {
   :root { --pad: 16px; }
   .tick:not(.five, .now) span { display: none; }
   .tick.now span { position: relative; z-index: 1; padding: 0 3px; margin: 0 -8px; background: var(--panel); }
   .tick .short { white-space: nowrap; }
-  .row { flex-wrap: wrap; gap: 10px; padding-bottom: 14px; }
-  .brand { flex: 1 0 100%; }
+  .row { gap: 10px; padding-bottom: 14px; }
+  .brand { flex: 1 1 0; }
+  .star .where, .has-page .star { display: none; }
+  .star { align-self: flex-start; height: 44px; }
   .brand b { display: block; }
   .field, .has-page .field { flex: 1 0 100%; }
   .go { flex: 1 0 100%; }
@@ -176,4 +196,4 @@ dialog input[aria-invalid] { border-color: #b3200a; }
   .dial.busy .pulse { animation: none; }
   .waiting .numeral { animation: breathe 2800ms ease-in-out infinite; }
 }
-@media (prefers-reduced-motion: reduce) { .page.on, .go, .icon, .text, .error, dialog, .numeral, .roll { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .page.on, .go, .star, .icon, .text, .error, dialog, .numeral, .roll { transition: none; } }

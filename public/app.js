@@ -2,7 +2,7 @@ import { FIRST, LAST, YEARS } from './years.js'
 
 const $ = (id) => document.getElementById(id)
 const el = Object.fromEntries(['stage', 'year', 'numeral', 'roll', 'captionTitle', 'captionText', 'status', 'ticker', 'page', 'code', 'form', 'dial', 'ticks',
-  'needle', 'range', 'tools', 'prev', 'next', 'takeCount', 'takeStyle', 'toggle', 'copy', 'download', 'full', 'url', 'error', 'keys', 'keysForm', 'keysTitle', 'keysText', 'key', 'keyError', 'keyOpen', 'keyForget', 'keyClose', 'go', 'goLabel'].map((id) => [id, $(id)]))
+  'needle', 'range', 'tools', 'prev', 'next', 'takeCount', 'takeStyle', 'toggle', 'copy', 'download', 'full', 'url', 'error', 'keys', 'keysForm', 'keysTitle', 'keysText', 'key', 'keyError', 'keyOpen', 'keyForget', 'keyClose', 'go', 'goLabel', 'stars'].map((id) => [id, $(id)]))
 
 // Counts visits and downloads on this same server, and only if it keeps stats (lib/stats.ts).
 const count = (name, props) => navigator.sendBeacon?.('api/event', new Blob([JSON.stringify({ name, ...props })], { type: 'application/json' }))
@@ -370,13 +370,18 @@ el.ticks.append(...Object.keys(YEARS).map((y) => {
   tick.className = `tick${y % 5 ? '' : ' five'}`
   tick.dataset.y = y
   tick.style.setProperty('--from-end', LAST - y)
-  tick.append(Object.assign(document.createElement('i'), { className: 'pulse' }))
-  tick.innerHTML = `<span class="long">${y}</span><span class="short">’${y.slice(2)}</span>`
+  tick.innerHTML = `<span class="long">${y}</span><span class="short">’${y.slice(2)}</span><i class="pulse"></i>`
   return tick
 }))
 el.url.value = params.get('url') ?? ''
 render()
 count('view', { referrer: document.referrer })
+fetch('api/stars').then((r) => r.json()).then(({ stars }) => {
+  if (!stars) return
+  setText(el.stars, new Intl.NumberFormat('en', { notation: 'compact' }).format(stars))
+  el.stars.setAttribute('aria-label', `${stars} ${stars === 1 ? 'star' : 'stars'}`)
+  el.stars.hidden = false
+}).catch(() => {})
 if (matchMedia('(pointer: fine)').matches) el.url.focus({ preventScroll: true })
 
 const faces = Promise.allSettled([...document.fonts].map((f) => f.load()))

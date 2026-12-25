@@ -15,6 +15,7 @@ import { backend, budget, generate } from './lib/model.ts'
 import { normalizeUrl, readPage, UserError } from './lib/page.ts'
 import { SYSTEM, userMessage } from './lib/prompt.ts'
 import { Quota } from './lib/quota.ts'
+import { starCount } from './lib/stars.ts'
 import { type Event, Stats, statsPage } from './lib/stats.ts'
 import { YEARS } from './public/years.js'
 
@@ -45,6 +46,7 @@ app.use(async (c, next) => {
 })
 
 app.get('/healthz', (c) => c.text('ok'))
+app.get('/api/stars', async (c) => { c.header('cache-control', 'public, max-age=600'); return c.json({ stars: await starCount() }) })
 
 // What only the browser knows: that a person opened the page, or took the code.
 const beacons = new Limiter(300)
