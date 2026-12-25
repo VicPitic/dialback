@@ -1,7 +1,7 @@
 import { FIRST, LAST, YEARS } from './years.js'
 
 const $ = (id) => document.getElementById(id)
-const el = Object.fromEntries(['stage', 'year', 'numeral', 'captionTitle', 'captionText', 'status', 'ticker', 'page', 'code', 'form', 'dial', 'ticks',
+const el = Object.fromEntries(['stage', 'year', 'numeral', 'roll', 'captionTitle', 'captionText', 'status', 'ticker', 'page', 'code', 'form', 'dial', 'ticks',
   'needle', 'range', 'tools', 'prev', 'next', 'takeCount', 'takeStyle', 'toggle', 'copy', 'download', 'full', 'url', 'error', 'keys', 'keysForm', 'keysTitle', 'keysText', 'key', 'keyError', 'keyOpen', 'keyForget', 'keyClose', 'go', 'goLabel'].map((id) => [id, $(id)]))
 
 // Counts visits and downloads on this same server, and only if it keeps stats (lib/stats.ts).
@@ -86,6 +86,52 @@ function fitNumeral() {
   el.numeral.style.fontSize = `${Math.floor(200 * scale)}px`
 }
 
+/* While a page is being made, the year turns like a dial. Each digit is a strip that
+ * starts and ends on the right number, drawn in the look of its year. */
+const STRIP = 5, TURN = 2600
+let turning = []
+function turn(on) {
+  if (!on) {
+    // Let the turn in progress land before the still numeral comes back.
+    const ending = turning
+    turning = []
+    for (const a of ending) a.effect.updateTiming({ iterations: (a.effect.getComputedTiming().currentIteration ?? 0) + 1 })
+    if (ending.length) Promise.allSettled(ending.map((a) => a.finished)).then(() => { if (!turning.length) still() })
+    return
+  }
+  el.roll.style.fontSize = el.numeral.style.fontSize
+  if (turning.length && el.roll.dataset.of === String(year)) return
+  still()
+  el.roll.dataset.of = year
+  el.roll.append(...[...String(year)].map((digit) => {
+    const strip = document.createElement('span')
+    strip.className = 'strip'
+    for (let i = 0; i < STRIP; i++) {
+      const n = document.createElement('span')
+      n.className = 'numeral'
+      n.style.setProperty('--at', i)
+      n.textContent = i === STRIP - 1 ? digit : (Number(digit) + i) % 10
+      strip.append(n)
+    }
+    return strip
+  }))
+  el.roll.hidden = false
+  el.numeral.style.visibility = 'hidden'
+  turning = [...el.roll.children].map((strip, i) => strip.animate([
+    { transform: `translateY(calc(var(--pitch) * ${1 - STRIP}))`, easing: 'cubic-bezier(.6, 0, .12, 1)' },
+    { transform: 'none', offset: 0.62 },
+    { transform: 'none' },
+  ], { duration: TURN, delay: i * 120, iterations: Infinity, fill: 'backwards' }))
+}
+function still() {
+  for (const a of turning) a.cancel()
+  turning = []
+  el.roll.hidden = true
+  el.roll.replaceChildren()
+  el.numeral.style.visibility = ''
+}
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
+
 let drawnYear = null
 function render() {
   const live = jobHere(), take = live ? null : takeOnStage(), doc = live ?? take
@@ -98,7 +144,13 @@ function render() {
     el.needle.style.transform = `translateX(calc(var(--cell) * ${year - FIRST}))`
     fitNumeral()
     drawnYear = year
+    if (!live) still()
   }
+  const waiting = Boolean(live) && !visible
+  if (waiting && !calm.matches) turn(true)
+  else if (turning.length) turn(false)
+  el.year.classList.toggle('waiting', waiting)
+  el.dial.classList.toggle('busy', Boolean(job))
   const made = new Set(takes.filter((t) => t.url === address()).map((t) => t.year))
   for (const tick of el.ticks.children) {
     const y = Number(tick.dataset.y)
@@ -311,6 +363,7 @@ el.ticks.append(...Object.keys(YEARS).map((y) => {
   const tick = document.createElement('div')
   tick.className = `tick${y % 5 ? '' : ' five'}`
   tick.dataset.y = y
+  tick.style.setProperty('--from-end', LAST - y)
   tick.innerHTML = `<span class="long">${y}</span><span class="short">’${y.slice(2)}</span>`
   return tick
 }))

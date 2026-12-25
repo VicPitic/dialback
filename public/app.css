@@ -1,7 +1,7 @@
 :root {
   --panel: #f3f3f1; --panel-ink: #141414; --muted: #62625e; --line: #d3d3ce; --needle: #ff3b1f;
   --pad: 24px; --cell: calc((100vw - 2 * var(--pad)) / 31);
-  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-in-out: cubic-bezier(.77, 0, .175, 1);
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -24,6 +24,21 @@ button { touch-action: manipulation; cursor: pointer; }
   padding: 0 .08em; line-height: 1.12; white-space: nowrap; font-size: 200px;
   font-variant-numeric: lining-nums; user-select: none;
 }
+/* The turning year. The mask hides numbers above and below, and the box is tall enough
+   for shadows. Digits overlap by their padding so they sit as close as in the still numeral. */
+.roll {
+  --pitch: 1.24em;
+  position: absolute; left: 50%; top: 46%; translate: -50% -50%; padding: .08em 1em; line-height: 1.12; white-space: nowrap; user-select: none;
+  mask-image: linear-gradient(transparent, #000 .14em calc(100% - .14em), transparent);
+}
+/* It moves up to leave room for the brief, and back down when the job ends. */
+.numeral, .roll { transition: translate 600ms var(--ease-in-out), scale 600ms var(--ease-in-out); }
+.year.waiting :is(.numeral.whole, .roll) { translate: -50% calc(-50% - 9%); scale: .8; }
+@starting-style { .year.waiting .roll { translate: -50% -50%; scale: 1; } }
+.strip { position: relative; display: inline-block; will-change: transform; }
+.roll .numeral { position: absolute; left: 50%; top: calc(var(--pitch) * var(--at)); translate: -50%; font-size: inherit; -webkit-box-reflect: unset; }
+.roll .numeral:first-child { position: relative; left: 0; translate: none; display: inline-block; margin: 0 -.08em; }
+
 .caption { position: absolute; left: var(--pad); right: var(--pad); bottom: 22px; max-width: 62ch; font: 400 16px/1.45 var(--text); text-wrap: pretty; }
 .caption-title { font-weight: 700; }
 .caption-title:empty, .caption-status:empty, .ticker:empty { display: none; }
@@ -47,6 +62,11 @@ button { touch-action: manipulation; cursor: pointer; }
 .tick.made::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--panel-ink); }
 .tick.now { color: var(--panel-ink); font-weight: 700; }
 .tick .short { display: none; }
+/* A ripple runs back along the ruler for as long as a page is being made. */
+.dial.busy .tick::before { transform-origin: top; animation: ripple 2600ms var(--ease-out) calc(var(--from-end) * 38ms) infinite; }
+.tick { --reach: 2; }
+.tick.five { --reach: 1.3; }
+@keyframes ripple { 0%, 34%, 100% { transform: none; } 9% { transform: scaleY(var(--reach)); background: var(--needle); } }
 .needle { position: absolute; left: calc(var(--cell) / 2 - 1.5px); top: -10px; width: 3px; height: 30px; background: var(--needle); pointer-events: none; }
 .dial input {
   position: absolute; inset: -10px 0 0; width: 100%; height: 62px; margin: 0; appearance: none; -webkit-appearance: none; background: none; cursor: ew-resize; touch-action: pan-y;
@@ -148,4 +168,9 @@ dialog input[aria-invalid] { border-color: #b3200a; }
   .numeral { top: 40%; }
 }
 @media (max-height: 560px) { .caption { font-size: 14px; bottom: 16px; } .numeral { top: 40%; } }
-@media (prefers-reduced-motion: reduce) { .page.on, .go, .icon, .text, .error, dialog { transition: none; } }
+@keyframes breathe { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .dial.busy .tick::before { animation: none; }
+  .waiting .numeral { animation: breathe 2800ms ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .page.on, .go, .icon, .text, .error, dialog, .numeral, .roll { transition: none; } }
