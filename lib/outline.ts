@@ -6,6 +6,7 @@ export type Outline = ReturnType<typeof outline>
 const clean = (s: string | undefined) => (s ?? '').replace(/\s+/g, ' ').trim()
 const MAX_OUTLINE = 12_000
 const MAX_IMAGES = 24
+const MAX_CSS = 1_000_000
 
 export function outline(html: string, base: string) {
   const $ = cheerio.load(html)
@@ -16,8 +17,10 @@ export function outline(html: string, base: string) {
       return /^(https?|mailto|tel):$/.test(u.protocol) ? u.href : ''
     } catch { return '' }
   }
+  const short = (url: string) => (url.length <= 600 ? url : '')
   const meta = (name: string) => clean($(`meta[name="${name}"],meta[property="${name}"]`).first().attr('content'))
-  const title = clean($('title').first().text()) || meta('og:title') || new URL(base).hostname
+  // Everything that ends up in the prompt has a size limit: a page could otherwise run up the bill.
+  const title = (clean($('title').first().text()) || meta('og:title') || new URL(base).hostname).slice(0, 200)
 
   // A small inline SVG in the header is nearly always the logo; pass it through intact.
   const svg = $('header svg, nav svg, a[href="/"] svg').filter((_, el) => {
@@ -88,11 +91,11 @@ export function outline(html: string, base: string) {
   const words = body.filter((l) => !l.startsWith('<') && !l.startsWith('[image')).join(' ').length
   return {
     title, words, logo,
-    description: meta('description') || meta('og:description'),
-    theme: meta('theme-color'), social: abs(meta('og:image')),
+    description: (meta('description') || meta('og:description')).slice(0, 500),
+    theme: meta('theme-color').slice(0, 40), social: short(abs(meta('og:image'))),
     body: body.join('\n').slice(0, MAX_OUTLINE),
-    css: cheerio.load(html)('style').text(),
-    sheets: cheerio.load(html)('link[rel="stylesheet"]').map((_, l) => abs($(l).attr('href'))).get().filter(Boolean).slice(0, 4),
+    css: cheerio.load(html)('style').text().slice(0, MAX_CSS),
+    sheets: cheerio.load(html)('link[rel="stylesheet"]').map((_, l) => abs($(l).attr('href'))).get().filter(short).slice(0, 4),
   }
 }
 

@@ -3,8 +3,9 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { runInNewContext } from 'node:vm'
 import { Budget, cost, worstCase } from '../lib/budget.ts'
-import { head } from '../lib/head.ts'
+import { head, WITHOUT_QUERY } from '../lib/head.ts'
 import { Limiter, visitor } from '../lib/limit.ts'
 import { UserError } from '../lib/page.ts'
 import { Quota } from '../lib/quota.ts'
@@ -80,6 +81,15 @@ test('deployment tags are added only when configured, and escaped', () => {
   assert.equal(head({}), '')
   assert.doesNotMatch(head({ LITEANALYTICS_HOST: '"><script>' }), /"><script>/)
   assert.match(head({ SITE_URL: 'https://a.co/' }), /content="https:\/\/a\.co\/og\.png"/)
+})
+
+test('analytics never hear which address a visitor entered', () => {
+  const sent: string[] = []
+  const navigator = { sendBeacon: (_to: string, body: string) => sent.push(body) }
+  runInNewContext(WITHOUT_QUERY, { navigator })
+  navigator.sendBeacon('https://liteanalytics.com/queue?v=1', JSON.stringify({ loc: 'https://a.co/?url=secret.com&year=2007', e: 'pagehide' }))
+  navigator.sendBeacon('api/event', 'mine')
+  assert.deepEqual(sent, ['{"loc":"https://a.co/","e":"pagehide"}', 'mine'])
 })
 
 test('stats count visitors once a day and render safely', () => {

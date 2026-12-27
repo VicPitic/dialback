@@ -1,4 +1,4 @@
 import { parentPort, workerData } from 'node:worker_threads'
-import { outline } from './outline.ts'
+import { brandColors, outline } from './outline.ts'
 
-parentPort!.postMessage(outline(workerData.html, workerData.base))
+parentPort!.postMessage('css' in workerData ? brandColors(workerData.css) : outline(workerData.html, workerData.base))

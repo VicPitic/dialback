@@ -27,10 +27,21 @@ const free = new Quota(Number(env.FREE_REBUILDS || 0), env.DATA_DIR)
 const tries = new Limiter(free.max ? 60 : 0, 60 * 60_000)
 const maxRunning = Number(env.MAX_RUNNING || Infinity)
 let running = 0
+// Two at a time for each visitor, so that nobody can take all the places.
+const perVisitor = free.max ? 2 : Infinity
+const runningFor = new Map<string, number>()
 
 const stats = env.DATA_DIR ? new Stats(env.DATA_DIR) : null
 function count(c: Context, e: Event) {
   try { stats?.record(who(c) + c.req.header('user-agent'), e) } catch (err) { console.error(err) }
+}
+
+// Requests that are turned away cost the sender nothing, so only a few from each visitor are written down.
+const noted = new Limiter(10)
+function turnedAway(c: Context, year: number, reason: string) {
+  if (noted.full(who(c))) return
+  noted.use(who(c))
+  count(c, { name: 'turned away', year, reason })
 }
 
 /** Behind a proxy, CLIENT_IP_HEADER names the header that the proxy itself sets. */
@@ -92,18 +103,24 @@ app.post('/api/rebuild', bodyLimit({ maxSize: 32_000, onError: (c) => c.json({ e
 
   const ip = who(c)
   if (tries.full(ip)) {
-    count(c, { name: 'turned away', year, reason: 'too many tries' })
+    turnedAway(c, year, 'too many tries')
     return c.json({ error: 'That is a lot of tries in one hour. Take a break and come back.' }, 429)
   }
   if (!ownKey && free.empty(ip)) {
-    count(c, { name: 'turned away', year, reason: 'free rebuilds used' })
+    turnedAway(c, year, 'free rebuilds used')
     return c.json({ error: `You have used your ${free.max === 1 ? 'free rebuild' : `${free.max} free rebuilds`}.`, code: 'limit' }, 429)
   }
+  const mine = runningFor.get(ip) ?? 0
+  if (mine >= perVisitor) {
+    turnedAway(c, year, 'two at a time')
+    return c.json({ error: 'You already have two pages being rebuilt. Wait for one to finish.' }, 429)
+  }
   if (running >= maxRunning) {
-    count(c, { name: 'turned away', year, reason: 'too busy' })
+    turnedAway(c, year, 'too busy')
     return c.json({ error: 'A lot of people are rebuilding pages right now. Try again in a minute.', code: 'busy' }, 503)
   }
   running++
+  runningFor.set(ip, mine + 1)
   tries.use(ip)
   const giveBack = ownKey ? () => {} : free.use(ip)
 
@@ -118,7 +135,7 @@ app.post('/api/rebuild', bodyLimit({ maxSize: 32_000, onError: (c) => c.json({ e
     // Empty messages keep proxies from closing the connection while the model thinks.
     const beat = setInterval(() => { send({}).catch(() => {}) }, 10_000)
     const started = Date.now()
-    let size = 0, asked = false
+    let size = 0, asked = false, billed = false
     const styleName = YEARS[year].styles[style][0], seconds = () => Math.round((Date.now() - started) / 1000)
     try {
       const url = normalizeUrl(body.url)
@@ -127,7 +144,7 @@ app.post('/api/rebuild', bodyLimit({ maxSize: 32_000, onError: (c) => c.json({ e
       await send({ status: 'designing', title: page.title })
       const pass = documentOnly()
       asked = true
-      for await (const text of generate(SYSTEM, userMessage(page.outline, { year, style, previous }), abort.signal, ownKey)) {
+      for await (const text of generate(SYSTEM, userMessage(page.outline, { year, style, previous }), abort.signal, ownKey, () => { billed = true })) {
         const html = pass(text)
         if (html) { size += html.length; await send({ html }) }
       }
@@ -142,8 +159,9 @@ app.post('/api/rebuild', bodyLimit({ maxSize: 32_000, onError: (c) => c.json({ e
         count(c, { name: 'stopped', year, style: styleName, seconds: seconds() })
         return
       }
-      // A visitor who got no page keeps their turn.
-      if (!size) giveBack()
+      // A visitor who got no page keeps their turn, unless it cost money: a page can be
+      // written so that the model never answers, and that must not be free to repeat.
+      if (!billed) giveBack()
       const known = e instanceof UserError
       if (!known) console.error(e)
       count(c, { name: 'failed', year, style: styleName, reason: known ? (e.code ?? e.message.split('.')[0].replace(/reach \S+$/, 'reach the site')) : 'server error' })
@@ -151,6 +169,9 @@ app.post('/api/rebuild', bodyLimit({ maxSize: 32_000, onError: (c) => c.json({ e
     } finally {
       clearInterval(beat)
       running--
+      const left = runningFor.get(ip)! - 1
+      if (left) runningFor.set(ip, left)
+      else runningFor.delete(ip)
       if (budget) console.log(`spent $${budget.spent.toFixed(2)} of $${budget.limit}`)
     }
   })

@@ -25,16 +25,17 @@ export const budget = openBudget()
 
 export const backend = hasKey ? `Anthropic API, ${MODEL}` : `Claude Code CLI, ${MODEL}`
 
-/** With a visitor's own key the call is billed to them and never touches the budget. */
-export const generate = (system: string, user: string, signal: AbortSignal, ownKey?: string) =>
-  ownKey || hasKey ? viaApi(system, user, signal, ownKey) : viaCli(system, user, signal)
+/** With a visitor's own key the call is billed to them and never touches the budget.
+ *  onBilled is called once the model has started, which is when the call starts to cost money. */
+export const generate = (system: string, user: string, signal: AbortSignal, ownKey?: string, onBilled = () => {}) =>
+  ownKey || hasKey ? viaApi(system, user, signal, ownKey, onBilled) : viaCli(system, user, signal)
 
 function checkStop(reason: string | null | undefined) {
   if (reason === 'refusal') throw new UserError('The model declined to rebuild this page. Try another address.')
   if (reason === 'max_tokens') throw new UserError('This one ran too long and was cut off. Regenerate to try again.')
 }
 
-async function* viaApi(system: string, user: string, signal: AbortSignal, ownKey?: string): AsyncGenerator<string> {
+async function* viaApi(system: string, user: string, signal: AbortSignal, ownKey: string | undefined, onBilled: () => void): AsyncGenerator<string> {
   const settle = ownKey ? undefined : budget?.reserve(worstCase(MODEL, system + user, MAX_TOKENS))
   const started = Date.now()
   let input: Anthropic.Usage | null = null
@@ -49,7 +50,7 @@ async function* viaApi(system: string, user: string, signal: AbortSignal, ownKey
       messages: [{ role: 'user', content: user }],
     }, { signal })
     for await (const e of stream) {
-      if (e.type === 'message_start') input = e.message.usage
+      if (e.type === 'message_start') { input = e.message.usage; onBilled() }
       if (e.type === 'content_block_delta' && e.delta.type === 'text_delta') yield e.delta.text
     }
     const { usage, stop_reason } = await stream.finalMessage()

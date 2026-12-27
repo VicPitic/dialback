@@ -50,7 +50,7 @@ Every rebuild costs money, so set limits before you share a link. They are all o
 | `BUDGET_USD` | The most this copy may ever spend on the API. Once it is reached, rebuilds stop |
 | `DATA_DIR` | A folder that survives restarts. Holds the spending ledger, the free rebuild counts and the stats |
 | `FREE_REBUILDS` | Rebuilds per visitor, in total. After that they can use their own API key, which is billed to them and does not count towards the budget |
-| `MAX_RUNNING` | Rebuilds at the same time |
+| `MAX_RUNNING` | Rebuilds at the same time. With `FREE_REBUILDS` set, each visitor can have two of them |
 | `CLIENT_IP_HEADER` | The header in which your proxy puts the visitor's IP, such as `x-real-ip`. Without it, everyone behind a proxy counts as one visitor. Only name a header that the proxy overwrites |
 | `STATS_PASSWORD` | Turns on `/stats` (user `admin`) |
 | `SITE_URL` | Public address, for link previews |
@@ -60,7 +60,7 @@ There is a `Dockerfile`. Run one instance only, because the ledger is a file. Th
 
 The image leaves Chrome out on purpose. Fetches made by the server are kept away from private networks, but a browser would make its own.
 
-**Privacy.** With `DATA_DIR` set, the server counts visits, rebuilds and downloads by year and style. With `FREE_REBUILDS` set, it also keeps a keyed hash of each visitor's IP address, to count their free rebuilds. It sets no cookies and does not store IP addresses themselves, API keys, or the addresses people enter. A visitor's API key stays in their browser tab, passes through the server with each rebuild, and is not logged. The text of the page being rebuilt is sent to Anthropic.
+**Privacy.** With `DATA_DIR` set, the server counts visits, rebuilds and downloads by year and style. With `FREE_REBUILDS` set, it also keeps a keyed hash of each visitor's IP address, to count their free rebuilds. It sets no cookies and does not store IP addresses themselves, API keys, or the addresses people enter. With `LITEANALYTICS_HOST` set, Lite Analytics also counts visits; the address a visitor enters is cut off before anything is sent to it. A visitor's API key stays in their browser tab, passes through the server with each rebuild, and is not logged. The text of the page being rebuilt is sent to Anthropic.
 
 ## Licence
 

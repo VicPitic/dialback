@@ -28,5 +28,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/VicPitic/dialback.git"
+  },
+  "overrides": {
+    "parse5": "^8.1.1",
+    "css-what": "^8.1.0"
   }
 }

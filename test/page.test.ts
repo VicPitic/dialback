@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { documentOnly } from '../lib/html.ts'
 import { brandColors, outline } from '../lib/outline.ts'
-import { isPrivate, normalizeUrl, parse, UserError } from '../lib/page.ts'
+import { get, isPrivate, normalizeUrl, parse, UserError } from '../lib/page.ts'
 import { YEARS, FIRST, LAST } from '../public/years.js'
 
 test('addresses are completed, and private ones refused', () => {
@@ -11,6 +11,20 @@ test('addresses are completed, and private ones refused', () => {
   for (const bad of ['', 'hello', 'localhost:3000', 'file:///etc/passwd', 'javascript:alert(1)', 'http://127.0.0.1', 'http://2130706433', 'http://[::1]/', 'http://169.254.169.254', 'http://u:p@a.co'])
     assert.throws(() => normalizeUrl(bad), UserError, bad)
   assert.ok(isPrivate('::ffff:10.0.0.1') && isPrivate('192.168.1.1') && !isPrivate('1.1.1.1'))
+  assert.ok(isPrivate('2002:7f00:1::') && isPrivate('::127.0.0.1') && !isPrivate('2606:4700::1111'))
+})
+
+test('stylesheets and redirects cannot point at private addresses either', async () => {
+  for (const bad of ['http://127.0.0.1:1/x.css', 'http://[::1]:1/x.css', 'http://169.254.169.254/latest'])
+    await assert.rejects(get(bad, AbortSignal.timeout(2000)), UserError, bad)
+})
+
+test('nothing a page says can make the prompt large', () => {
+  const long = 'lorem ipsum '.repeat(200_000)
+  const o = outline(`<title>${long}</title><meta name="description" content="${long}"><meta name="theme-color" content="${long}">
+    <meta property="og:image" content="/${'a'.repeat(1e6)}"><link rel="stylesheet" href="/${'b'.repeat(1e6)}"><header><svg viewBox="0 0 90 20"><path d="${'M0 0'.repeat(1e5)}"/></svg></header>
+    <h1>${long}</h1><p>${long}x</p><img src="/${'c'.repeat(1e6)}">`, 'https://x.co/')
+  assert.ok(JSON.stringify([o.title, o.description, o.theme, o.social, o.logo, o.body, o.sheets]).length < 20_000)
 })
 
 test('outline keeps headings, links in sentences, buttons and images', () => {
@@ -32,6 +46,8 @@ test('a page built to choke the parser is given up on, and the server stays resp
   clearInterval(clock)
   assert.ok(ticks > 10)
   assert.equal((await parse('<title>Fine</title><p>hello there</p>', 'https://x.co/')).title, 'Fine')
+  const many = await Promise.all(Array.from({ length: 20 }, (_, i) => parse(`<title>${i}</title>`, 'https://x.co/')))
+  assert.deepEqual(many.map((o) => o.title), many.map((_, i) => String(i)))
 })
 
 test('brand colours skip greys', () => assert.deepEqual(brandColors('#fff #333 #f00 #f00 #0a7cff'), ['#ff0000', '#0a7cff']))
